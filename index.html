@@ -21,9 +21,9 @@
   .sub span{color:var(--text)}
   .ev-bar{flex-shrink:0;background:linear-gradient(135deg,#421717,#261d21);border:1px solid #ff524a;border-radius:15px;padding:5px 12px;display:flex;justify-content:space-between;font-size:.74rem;font-weight:700;color:#ffd6d4}
   .hidden{display:none!important}
-    .stage{position:relative;flex-shrink:0;height:146px;background:radial-gradient(circle,#222227,#161619);border-radius:24px;border:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-  .tp-btn{width:98px;height:98px;border-radius:50%;border:5px solid #9e110b;background:radial-gradient(circle,rgba(120,10,6,.55) 1.5px,transparent 2px) 0 0/11px 11px,radial-gradient(circle,rgba(120,10,6,.55) 1.5px,transparent 2px) 5.5px 5.5px/11px 11px,radial-gradient(circle at 35% 30%,#ff4d44,var(--red) 55%,var(--red-d));box-shadow:0 8px 22px rgba(0,0,0,.7),0 0 24px rgba(226,35,26,.35),inset 0 4px 10px rgba(255,255,255,.25);cursor:pointer;transition:transform .06s}
-  .tp-btn:active{transform:scale(.92)}
+  .stage{position:relative;flex-shrink:0;height:146px;background:radial-gradient(circle,#222227,#161619);border-radius:24px;border:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+  .tp-btn{width:98px;height:98px;border-radius:50%;border:5px solid #9e110b;background:radial-gradient(circle,rgba(120,10,6,.55) 1.5px,transparent 2px) 0 0/11px 11px,radial-gradient(circle,rgba(120,10,6,.55) 1.5px,transparent 2px) 5.5px 5.5px/11px 11px,radial-gradient(circle at 35% 30%,#ff4d44,var(--red) 55%,var(--red-d));box-shadow:0 8px 22px rgba(0,0,0,.7),0 0 24px rgba(226,35,26,.35),inset 0 4px 10px rgba(255,255,255,.25);pointer-events:none;transition:transform .06s}
+  .stage:active .tp-btn{transform:scale(.92)}
   .cap{margin-top:6px;font-size:.7rem;color:var(--muted)}
   .float{position:absolute;color:#ffffff;text-shadow:0 2px 6px rgba(0,0,0,.85);font-weight:800;font-size:.94rem;pointer-events:none;animation:rise .7s ease-out forwards}
   @keyframes rise{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-44px) scale(1.15)}}
@@ -37,7 +37,7 @@
   .yr-hdr{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;margin-top:2px;background:#19191e;border:1px solid var(--bdr);border-radius:12px;font-size:.74rem;font-weight:800;color:var(--muted)}
   .yr-hdr.open{color:var(--text);border-color:#444450}
   .yr-hdr.done{color:#ff8b85;border-color:var(--red);background:#251b1e}
-    .view{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+  .view{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
   .view::-webkit-scrollbar{width:5px}
   .view::-webkit-scrollbar-thumb{background:#3d3d47;border-radius:999px}
   .card{flex-shrink:0;background:var(--panel);border:1px solid var(--bdr);border-radius:18px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -364,7 +364,7 @@
     ['laptops', 'upgrades', 'reinstall'].forEach(k => document.getElementById('v-' + k).classList.toggle('hidden', tab !== k));
     render(true);
   });
-  document.getElementById('tp-btn').onpointerdown = e => {
+    document.getElementById('stage').onpointerdown = e => {
     if (e.button) return;
     const st = stats(); S.bits += st.bpc; beep(300, .045, 'square');
     const sg = document.getElementById('stage'), r = sg.getBoundingClientRect(), f = document.createElement('div');
