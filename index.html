@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="color-scheme" content="only dark">
+<title>ThinkPad Clicker</title>
+<style>
+  :root{color-scheme:only dark;--bg:#141416;--panel:#1e1e22;--card:#28282e;--red:#e2231a;--red-d:#a6140e;--text:#f2f2f5;--muted:#9e9ea8;--bdr:#383842}
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  html,body{height:100dvh;overflow:hidden;background:#0b0b0d;color:var(--text)}
+  body{display:flex;justify-content:center}
+  .shell{width:100%;max-width:580px;height:100%;padding:11px 14px;display:flex;flex-direction:column;gap:8px;overflow:hidden;background:var(--bg);border-left:1px solid #222228;border-right:1px solid #222228}
+  @media(max-width:580px){.shell{border-left:none;border-right:none}}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0}
+  h1{font-size:1.05rem;font-weight:800}
+  .badge{background:var(--red);color:#fff;font-size:.71rem;padding:3px 10px;border-radius:999px;font-weight:700}
+  .hero{flex-shrink:0;align-self:center;width:100%;max-width:340px;background:var(--panel);border:1px solid var(--bdr);border-radius:20px;padding:7px 14px;text-align:center}
+  .bits{font-size:1.32rem;font-weight:800}
+  .sub{margin-top:2px;font-size:.74rem;font-weight:700;color:var(--muted)}
+  .sub span{color:var(--text)}
+  .ev-bar{flex-shrink:0;background:linear-gradient(135deg,#421717,#261d21);border:1px solid #ff524a;border-radius:15px;padding:5px 12px;display:flex;justify-content:space-between;font-size:.74rem;font-weight:700;color:#ffd6d4}
+  .hidden{display:none!important}
+    .stage{position:relative;flex-shrink:0;height:146px;background:radial-gradient(circle,#222227,#161619);border-radius:24px;border:1px solid var(--bdr);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+  .tp-btn{width:98px;height:98px;border-radius:50%;border:5px solid #9e110b;background:radial-gradient(circle,rgba(120,10,6,.55) 1.5px,transparent 2px) 0 0/11px 11px,radial-gradient(circle,rgba(120,10,6,.55) 1.5px,transparent 2px) 5.5px 5.5px/11px 11px,radial-gradient(circle at 35% 30%,#ff4d44,var(--red) 55%,var(--red-d));box-shadow:0 8px 22px rgba(0,0,0,.7),0 0 24px rgba(226,35,26,.35),inset 0 4px 10px rgba(255,255,255,.25);cursor:pointer;transition:transform .06s}
+  .tp-btn:active{transform:scale(.92)}
+  .cap{margin-top:6px;font-size:.7rem;color:var(--muted)}
+  .float{position:absolute;color:#ffffff;text-shadow:0 2px 6px rgba(0,0,0,.85);font-weight:800;font-size:.94rem;pointer-events:none;animation:rise .7s ease-out forwards}
+  @keyframes rise{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-44px) scale(1.15)}}
+  .tabs,.bulk{flex-shrink:0;background:var(--panel);border:1px solid var(--bdr);border-radius:16px;padding:4px;display:grid;gap:4px}
+  .tabs{grid-template-columns:1fr 1fr 1.25fr}
+  .bulk{grid-template-columns:repeat(7,1fr);border-radius:14px}
+  .t-btn,.b-btn{background:transparent;border:none;color:var(--muted);font-size:.77rem;font-weight:700;padding:7px 4px;border-radius:12px;cursor:pointer}
+  .b-btn{font-size:.7rem;padding:5px 2px;border-radius:10px}
+  .active{background:var(--red);color:#fff}
+  select{flex-shrink:0;width:100%;background:var(--panel);color:var(--text);border:1px solid var(--bdr);border-radius:14px;padding:8px 12px;font-size:.81rem;font-weight:700;outline:none}
+    .grp-head{flex-shrink:0;background:var(--panel);border:1px solid var(--bdr);border-radius:15px;padding:7px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .back-btn{background:var(--card);border:1px solid var(--bdr);color:var(--text);font-size:.74rem;font-weight:700;padding:5px 10px;border-radius:11px;cursor:pointer}
+  .grp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch}
+  .grp-card{height:100%;background:var(--panel);border:1px solid var(--bdr);border-radius:18px;padding:11px 12px;text-align:left;color:var(--text);cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:border-color .15s,background .15s}
+  .grp-card:hover{border-color:#5a5a68}
+  .grp-card.done{border-color:var(--red);background:#261d20}
+  .grp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-size:.81rem;font-weight:800;line-height:1.2}
+  .grp-top .badge{flex-shrink:0}
+  .grp-sub{font-size:.71rem;color:var(--muted);line-height:1.25}
+  .grp-syn{font-size:.67rem;font-weight:700;color:#ff847d;margin-top:auto}
+  .yr-hdr{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:5px 10px;margin-top:2px;background:#19191e;border:1px solid var(--bdr);border-radius:12px;font-size:.74rem;font-weight:800;color:var(--muted)}
+  .yr-hdr.open{color:var(--text);border-color:#444450}
+  .yr-hdr.done{color:#ff8b85;border-color:var(--red);background:#251b1e}
+  .view{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto;overscroll-behavior:contain;padding-right:3px}
+  .view::-webkit-scrollbar{width:5px}
+  .view::-webkit-scrollbar-thumb{background:#3d3d47;border-radius:999px}
+  .card{flex-shrink:0;background:var(--panel);border:1px solid var(--bdr);border-radius:18px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .card.sel{border-color:var(--red);background:#282023}
+  .card.lock{opacity:.45;background:#19191d}
+  .info h4{font-size:.86rem;font-weight:700}
+  .info p{font-size:.72rem;color:var(--muted);margin-top:2px}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .tag{background:#18181c;border:1px solid #4a2a2c;color:#ff7a73;border-radius:8px;padding:2px 6px;font-size:.65rem;font-weight:700}
+  .meta{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .own{background:#16161a;border:1px solid var(--bdr);border-radius:10px;padding:4px 7px;font-size:.72rem;font-weight:700}
+  .buy{background:var(--red);color:#fff;border:none;border-radius:13px;padding:8px 11px;font-size:.76rem;font-weight:700;cursor:pointer;min-width:80px}
+  .buy:disabled{background:#32323b;color:#7e7e8a;cursor:not-allowed}
+  .re-box{flex-shrink:0;background:linear-gradient(145deg,#271b1e,#1e1e23);border:1px solid #592626;border-radius:20px;padding:13px;display:flex;flex-direction:column;gap:9px}
+  .foot{flex-shrink:0;padding-top:5px;border-top:1px solid var(--bdr);display:flex;justify-content:space-between;font-size:.71rem;color:var(--muted)}
+  .rst{background:none;border:none;color:#ff6961;font-size:.71rem;font-weight:700;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="row">
+    <h1>ThinkPad Clicker</h1>
+    <span class="badge" id="top-model">700C</span>
+  </div>
+  <div class="hero">
+    <div class="bits">Bits: <span id="bits">0</span></div>
+    <div class="sub">Click: <span id="bpc">1</span> | BPS: <span id="bps">0</span> | <span id="mult">x1.00</span></div>
+  </div>
+  <div class="ev-bar hidden" id="ev-bar"><span id="ev-txt"></span><span id="ev-rem"></span></div>
+  <div class="stage" id="stage">
+    <button class="tp-btn" id="tp-btn" aria-label="TrackPoint"></button>
+    <div class="cap" id="next-ev">Next Bonus: 3m 0s</div>
+  </div>
+  <div class="tabs">
+    <button class="t-btn active" data-tab="laptops" id="tab-laptops">Laptops (1/214)</button>
+    <button class="t-btn" data-tab="upgrades">Upgrades</button>
+    <button class="t-btn" data-tab="reinstall">System Reinstallation</button>
+  </div>
+  <div class="bulk hidden" id="bulk-bar">
+    <button class="b-btn active" data-b="1">1x</button><button class="b-btn" data-b="3">3x</button>
+    <button class="b-btn" data-b="5">5x</button><button class="b-btn" data-b="10">10x</button>
+    <button class="b-btn" data-b="25">25x</button><button class="b-btn" data-b="100">100x</button>
+    <button class="b-btn" data-b="max">MAX</button>
+  </div>
+  <div class="grp-head hidden" id="grp-head">
+    <button class="back-btn" id="back-grp">&lt; All Groups</button>
+    <span style="font-size:.84rem;font-weight:800" id="grp-title"></span>
+    <span class="badge" id="grp-syn-tag"></span>
+  </div>
+  <select class="hidden" id="upg-sel"></select>
+  <div class="view" id="v-laptops"></div>
+  <div class="view hidden" id="v-upgrades"></div>
+  <div class="view hidden" id="v-reinstall">
+    <div class="re-box">
+      <div class="row"><strong style="font-size:.95rem">System Reinstallation</strong><span class="badge" id="kp-badge">0 KP</span></div>
+      <div style="font-size:.75rem;color:var(--muted)" id="re-info"></div>
+      <div style="font-size:.74rem;color:var(--muted);line-height:1.35" id="re-desc"></div>
+      <button class="buy" id="re-btn" style="width:100%;padding:10px;font-size:.84rem"></button>
+    </div>
+    <div id="kp-list" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+  <div class="foot"><span>Auto-saved locally</span><button class="rst" id="wipe-btn">&bull; Hard Reset</button></div>
+</div>
+<script>
+  const GROUPS = [
+    { id: 'ibm', name: 'IBM Vintage & Z/11e', desc: '1992–2023 Originals & Z', stat: 'mult', models: [
+      ['700C','1992'],['755CD','1994'],['701C','1995'],
+      ['560','1996'],['600','1998'],['600X','1999'],['240','1999'],['A20p','2000'],['TransNote','2001'],
+      ['A31p','2002'],['G40','2003'],['Z60t','2005'],['Z61p','2006'],['Reserve Edition','2007'],
+      ['11e Gen 1','2014'],['11e Gen 5','2018'],['Z13 Gen 1','2022'],['Z16 Gen 1','2022'],
+      ['Z13 Gen 2','2023'],['Z16 Gen 2','2023']
+    ]},
+    { id: 't_cls', name: 'T-Series (T20–T16)', desc: '2000–2026 Classic T & T16', stat: 'bpc', models: [
+      ['T20','2000'],['T21','2000'],['T22','2001'],['T23','2001'],['T30','2002'],['T40','2003'],['T40p','2003'],
+      ['T41','2003'],['T41p','2003'],['T42','2004'],['T42p','2004'],['T43','2005'],['T43p','2005'],
+      ['T60','2006'],['T60p','2006'],['T61','2007'],['T61p','2007'],['T400','2008'],['T500','2008'],
+      ['T400s','2009'],['T410','2010'],['T410s','2010'],['T510','2010'],['T420','2011'],['T420s','2011'],
+      ['T520','2011'],['T430','2012'],['T430s','2012'],['T430u','2012'],['T530','2012'],['T431s','2013'],
+      ['T440','2013'],['T440s','2013'],['T440p','2013'],['T540p','2013'],['T450','2015'],['T450s','2015'],
+      ['T550','2015'],['T460','2016'],['T460s','2016'],['T460p','2016'],['T560','2016'],['T470','2017'],
+      ['T470s','2017'],['T470p','2017'],['T570','2017'],['T25 Anniversary','2017'],['T480','2018'],
+      ['T480s','2018'],['T580','2018'],['T490','2019'],['T490s','2019'],['T495','2019'],['T495s','2019'],
+      ['T590','2019'],['T15 Gen 1','2020'],['T15g Gen 1','2020'],['T15p Gen 1','2020'],['T15 Gen 2','2021'],
+      ['T15g Gen 2','2021'],['T15p Gen 2','2021'],['T16 Gen 1','2022'],['T15p Gen 3','2022'],
+      ['T16 Gen 2','2023'],['T16 Gen 3','2024'],['T16 Gen 4','2025'],['T16 Gen 5','2026']
+    ]},
+    { id: 'x_cls', name: 'X-Series (X20–X12)', desc: '2000–2024 Classic X & X12', stat: 'bps', models: [
+      ['X20','2000'],['X21','2001'],['X22','2001'],['X23','2002'],['X24','2002'],['X30','2002'],['X31','2003'],
+      ['X32','2005'],['X40','2004'],['X41','2005'],['X41 Tablet','2005'],['X60','2006'],['X60s','2006'],
+      ['X60 Tablet','2006'],['X61','2007'],['X61s','2007'],['X61 Tablet','2007'],['X300','2008'],['X301','2008'],
+      ['X200','2008'],['X200s','2008'],['X200 Tablet','2008'],['X100e','2010'],['X201','2010'],['X201s','2010'],
+      ['X201 Tablet','2010'],['X120e','2011'],['X121e','2011'],['X220','2011'],['X220 Tablet','2011'],
+      ['X130e','2011'],['X131e','2012'],['X230','2012'],['X230s','2013'],['X230 Tablet','2012'],
+      ['X140e','2014'],['X240','2013'],['X240s','2013'],['X250','2015'],['X260','2016'],['X270','2017'],
+      ['X280','2018'],['X380 Yoga','2018'],['X390','2019'],['X390 Yoga','2019'],['X395','2019'],
+      ['X12 Detachable Gen 1','2021'],['X12 Detachable Gen 2','2024']
+    ]},
+    { id: 'lr', name: 'L / R Series', desc: '2001–2025 Enterprise L & R', stat: 'bps', models: [
+      ['R30','2001'],['R31','2002'],['R32','2002'],['R40','2003'],['R50','2003'],['R51','2004'],['R52','2005'],
+      ['R60','2006'],['R61','2007'],['R400','2008'],['R500','2008'],['L410','2010'],['L510','2010'],
+      ['L420','2011'],['L520','2011'],['L430','2012'],['L530','2012'],['L440','2013'],['L540','2013'],
+      ['L450','2015'],['L460','2016'],['L560','2016'],['L470','2017'],['L570','2017'],['L380','2018'],
+      ['L480','2018'],['L580','2018'],['L390','2019'],['L490','2019'],['L590','2019'],['L13 Gen 1','2019'],
+      ['L14 Gen 1','2020'],['L15 Gen 1','2020'],['L13 Gen 2','2020'],['L14 Gen 2','2021'],['L15 Gen 2','2021'],
+      ['L13 Gen 3','2022'],['L14 Gen 3','2022'],['L15 Gen 3','2022'],['L13 Gen 4','2023'],['L14 Gen 4','2023'],
+      ['L15 Gen 4','2023'],['L13 Gen 5','2024'],['L14 Gen 5','2024'],['L16 Gen 1','2024'],['L13 Gen 6','2025'],
+      ['L14 Gen 6','2025'],['L16 Gen 2','2025']
+    ]},
+        { id: 'e', name: 'E / Edge / SL', desc: '2008–2025 SMB Edge & E', stat: 'bpc', models: [
+      ['SL300','2008'],['SL400','2008'],['SL500','2008'],['SL410','2009'],['SL510','2009'],['Edge 13','2010'],
+      ['Edge 14','2010'],['Edge 15','2010'],['E420','2011'],['E520','2011'],['E430','2012'],['E530','2012'],
+      ['E440','2013'],['E540','2013'],['E450','2015'],['E550','2015'],['E460','2016'],['E560','2016'],
+      ['E470','2017'],['E570','2017'],['E480','2018'],['E580','2018'],['E490','2019'],['E590','2019'],
+      ['E14 Gen 1','2019'],['E15 Gen 1','2019'],['E14 Gen 2','2020'],['E15 Gen 2','2020'],['E14 Gen 3','2021'],
+      ['E15 Gen 3','2021'],['E14 Gen 4','2022'],['E15 Gen 4','2022'],['E14 Gen 5','2023'],['E16 Gen 1','2023'],
+      ['E14 Gen 6','2024'],['E16 Gen 2','2024'],['E14 Gen 7','2025'],['E16 Gen 3','2025']
+    ]},
+    { id: 'pw', name: 'P / W Workstations', desc: '2008–2025 W500–P16 & P1', stat: 'upg', models: [
+      ['W500','2008'],['W700','2008'],['W700ds','2009'],['W510','2010'],['W701','2010'],['W701ds','2010'],
+      ['W520','2011'],['W530','2012'],['W540','2013'],['W541','2015'],['W550s','2015'],['P50','2015'],
+      ['P50s','2016'],['P70','2015'],['P40 Yoga','2016'],['P51','2017'],['P51s','2017'],['P71','2017'],
+      ['P52','2018'],['P52s','2018'],['P72','2018'],['P1 Gen 1','2018'],['P53','2019'],['P53s','2019'],
+      ['P73','2019'],['P1 Gen 2','2019'],['P15 Gen 1','2020'],['P17 Gen 1','2020'],['P15v Gen 1','2020'],
+      ['P1 Gen 3','2020'],['P15 Gen 2','2021'],['P17 Gen 2','2021'],['P15v Gen 2','2021'],['P1 Gen 4','2021'],
+      ['P16 Gen 1','2022'],['P15v Gen 3','2022'],['P1 Gen 5','2022'],['P16 Gen 2','2023'],['P16v Gen 1','2023'],
+      ['P1 Gen 6','2023'],['P16v Gen 2','2024'],['P1 Gen 7','2024'],['P16 Gen 3','2025'],['P1 Gen 8','2025']
+    ]},
+    { id: 'x1f', name: 'X1 Yoga / Nano / Fold', desc: '2011–2026 X1 Special Forms', stat: 'mult', models: [
+      ['X1 (Original)','2011'],['X1 Helix','2013'],['X1 Helix 2','2014'],['X1 Yoga Gen 1','2016'],
+      ['X1 Tablet Gen 1','2016'],['X1 Yoga Gen 2','2017'],['X1 Tablet Gen 2','2017'],['X1 Yoga Gen 3','2018'],
+      ['X1 Tablet Gen 3','2018'],['X1 Extreme Gen 1','2018'],['X1 Yoga Gen 4','2019'],['X1 Extreme Gen 2','2019'],
+      ['X1 Yoga Gen 5','2020'],['X1 Extreme Gen 3','2020'],['X1 Nano Gen 1','2020'],['X1 Fold Gen 1','2020'],
+      ['X1 Yoga Gen 6','2021'],['X1 Extreme Gen 4','2021'],['X1 Titanium Yoga','2021'],['X1 Yoga Gen 7','2022'],
+      ['X1 Extreme Gen 5','2022'],['X1 Nano Gen 2','2022'],['X1 Fold 16','2022'],['X1 Yoga Gen 8','2023'],
+      ['X1 Nano Gen 3','2023'],['X1 2-in-1 Gen 9','2024'],['X1 2-in-1 Gen 10','2025'],['X1 2-in-1 Gen 11','2026']
+    ]},
+    { id: 'x1c', name: 'X1 Carbon', desc: '2012–2026 Gen 1 to Gen 14', stat: 'mult', models: [
+      ['X1 Carbon Gen 1','2012'],['X1 Carbon Gen 2','2014'],['X1 Carbon Gen 3','2015'],['X1 Carbon Gen 4','2016'],
+      ['X1 Carbon Gen 5','2017'],['X1 Carbon Gen 6','2018'],['X1 Carbon Gen 7','2019'],['X1 Carbon Gen 8','2020'],
+      ['X1 Carbon Gen 9','2021'],['X1 Carbon Gen 10','2022'],['X1 Carbon Gen 11','2023'],['X1 Carbon Gen 12','2024'],
+      ['X1 Carbon Gen 13','2025'],['X1 Carbon Gen 14','2026']
+    ]},
+    { id: 't14', name: 'T14 / T14s', desc: '2020–2026 Modern T14 & T14s', stat: 'bps', models: [
+      ['T14 Gen 1','2020'],['T14s Gen 1','2020'],['T14 Gen 2','2021'],['T14s Gen 2','2021'],
+      ['T14 Gen 3','2022'],['T14s Gen 3','2022'],['T14 Gen 4','2023'],['T14s Gen 4','2023'],
+      ['T14 Gen 5','2024'],['T14s Gen 5','2024'],['T14s Gen 6','2024'],['T14 Gen 6','2025'],
+      ['T14s 2-in-1 Gen 1','2025'],['T14 Gen 7','2026'],['T14s Gen 7','2026'],['T14s 2-in-1 Gen 2','2026']
+    ]},
+    { id: 'x13', name: 'X13 Series', desc: '2020–2026 X13 & X13 Yoga', stat: 'bpc', models: [
+      ['X13 Gen 1','2020'],['X13 Yoga Gen 1','2020'],['X13 Gen 2','2021'],['X13 Yoga Gen 2','2021'],
+      ['X13 Gen 3','2022'],['X13 Yoga Gen 3','2022'],['X13 Gen 4','2023'],['X13 Yoga Gen 4','2023'],
+      ['X13 Gen 5','2024'],['X13 2-in-1 Gen 5','2024'],['X13 Gen 6','2025'],['X13 Gen 7','2026']
+    ]},
+    { id: 'p14s', name: 'P14s / P15s / P16s', desc: '2020–2026 Slim Workstations', stat: 'upg', models: [
+      ['P14s Gen 1','2020'],['P15s Gen 1','2020'],['P14s Gen 2','2021'],['P15s Gen 2','2021'],
+      ['P14s Gen 3','2022'],['P16s Gen 1','2022'],['P14s Gen 4','2023'],['P16s Gen 2','2023'],
+      ['P14s Gen 5','2024'],['P16s Gen 3','2024'],['P14s Gen 6','2025'],['P16s Gen 4','2025'],
+      ['P14s Gen 7','2026'],['P16s Gen 5','2026']
+    ]}
+  ];
+    const SYN_LABEL = { bps: '+25% BPS', bpc: '+25% Click', upg: '+25% Upg', mult: '+25% Mult' };
+  const FLAT = [];
+  GROUPS.forEach(g => g.models.forEach(([rawName, year], mi) => FLAT.push({ id: `${g.id}_${mi}`, gid: g.id, name: 'ThinkPad ' + rawName, year })));
+  const YEARS = [...new Set(FLAT.map(m => m.year))].sort();
+  const CATALOG = [];
+  YEARS.forEach(yr => {
+    FLAT.filter(m => m.year === yr).forEach(m => {
+      const idx = CATALOG.length;
+      CATALOG.push({
+        ...m, idx,
+        baseCost: idx === 0 ? 0 : Math.floor(85 * Math.pow(1.42, idx)),
+        bpc: Math.max(1, Math.floor(Math.pow(1.28, idx))),
+        bps: idx === 0 ? 0 : Math.max(2, Math.floor(2 * Math.pow(1.31, idx - 1))),
+        free: idx === 0
+      });
+    });
+  });
+  const UPGRADES = [
+    { id: 'ram', name: 'More RAM', desc: '+20% base BPC per level', mult: 1.2 },
+    { id: 'storage', name: 'More Storage', desc: '+20% base BPS per level', mult: 1.4 },
+    { id: 'cpu', name: 'Better CPU', desc: '+0.15x additive mult per level', mult: 2.8 },
+    { id: 'gpu', name: 'Better GPU', desc: 'x1.08 current mult per level', mult: 6.0 }
+  ];
+  const KP_PERKS = [
+    { id: 'linux', name: 'Linux Kernel', desc: '+25% BPS & +25% offline yield per rank', max: 5 },
+    { id: 'drift', name: 'TrackPoint Drift', desc: 'Auto-taps TrackPoint 1x/sec per rank', max: 5 },
+    { id: 'bulk', name: 'Enterprise Bulk', desc: 'Reduces cost scaling from 1.12x to 1.095x', max: 5 },
+    { id: 'vantage', name: 'Vantage Tuning', desc: '+15% global multiplier per rank', max: 5 }
+  ];
+  const EVENTS = [
+    { label: 'Vantage Turbo Boost', mult: 2.5, dur: 15, w: 55 },
+    { label: 'BIOS Overclock', mult: 4.0, dur: 12, w: 35 },
+    { label: 'TrackPoint Overdrive', mult: 6.0, dur: 10, w: 10 }
+  ];
+  const KEY = 'tp_clicker_v11', EV_MS = 180000;
+  let buyMode = '1', tab = 'laptops', activeGrp = null, selId = CATALOG[0].id, ev = null, nextEv = Date.now() + EV_MS, lastSig = '', actx = null;
+  const defState = () => {
+    const c = {}, u = {};
+    CATALOG.forEach((m, i) => { c[m.id] = i === 0 ? 1 : 0; u[m.id] = { ram: 0, storage: 0, cpu: 0, gpu: 0 }; });
+    return { bits: 0, re: 0, kp: 0, perks: { linux: 0, drift: 0, bulk: 0, vantage: 0 }, c, u, t: Date.now() };
+  };
+  let S = (() => {
+    try {
+      const p = JSON.parse(localStorage.getItem(KEY));
+      if (!p) return defState();
+      const b = defState();
+      b.bits = +p.bits || 0; b.re = +p.re || 0; b.kp = +p.kp || 0; b.t = +p.t || Date.now();
+      if (p.perks) KP_PERKS.forEach(k => b.perks[k.id] = Math.min(k.max, Math.max(0, +p.perks[k.id] || 0)));
+      CATALOG.forEach((m, i) => {
+        if (p.c) b.c[m.id] = Math.max(i === 0 ? 1 : 0, +p.c[m.id] || 0);
+        if (p.u?.[m.id]) UPGRADES.forEach(x => b.u[m.id][x.id] = Math.max(0, +p.u[m.id][x.id] || 0));
+      });
+      return b;
+    } catch { return defState(); }
+  })();
+    const save = () => { S.t = Date.now(); localStorage.setItem(KEY, JSON.stringify(S)); };
+  const beep = (f, d, type = 'triangle') => {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, actx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(Math.max(40, f * .5), actx.currentTime + d);
+      g.gain.setValueAtTime(.07, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + d);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+    } catch {}
+  };
+  const fmt = n => {
+    if (n < 1e3) return Math.floor(n).toString();
+    const s = ['K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc','Ud','Dd','Td','Qad','Qid','Sxd','Spd','Ocd','Nod','Vg'];
+    const i = Math.floor(Math.log10(n) / 3) - 1;
+    return i >= s.length ? n.toExponential(2) : (n / Math.pow(10, (i + 1) * 3)).toFixed(2) + s[i];
+  };
+  const dur = s => s < 60 ? `${Math.floor(s)}s` : s < 3600 ? `${Math.floor(s / 60)}m ${Math.floor(s % 60)}s` : `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+  const growth = () => 1.12 - (S.perks.bulk || 0) * 0.005;
+  const unitCost = (base, cnt, free) => (free && cnt === 0) ? 0 : Math.floor((base || 35) * Math.pow(growth(), free ? Math.max(0, cnt - 1) : cnt));
+  const upgBase = (m, u) => Math.max(40, Math.floor((m.baseCost || 60) * u.mult));
+  const bulkInfo = (base, cnt, free) => {
+    if (buyMode === 'max') {
+      let q = 0, tot = 0;
+      while (q < 10000) { const c = unitCost(base, cnt + q, free); if (tot + c > S.bits) break; tot += c; q++; }
+      return q === 0 ? { q: 1, cost: unitCost(base, cnt, free), ok: false } : { q, cost: tot, ok: true };
+    }
+    const q = +buyMode || 1; let tot = 0;
+    for (let i = 0; i < q; i++) tot += unitCost(base, cnt + i, free);
+    return { q, cost: tot, ok: S.bits >= tot };
+  };
+  const getProgressData = () => {
+    const yrDone = {}, yrOpen = {}, grpDone = {}, mults = { bpc: 1, bps: 1, upg: 1, mult: 1 };
+    YEARS.forEach((yr, yi) => {
+      const isComplete = CATALOG.filter(m => m.year === yr).every(m => S.c[m.id] > 0);
+      yrDone[yr] = isComplete;
+      yrOpen[yr] = yi === 0 || yrDone[YEARS[yi - 1]];
+    });
+    GROUPS.forEach(g => {
+      const full = CATALOG.filter(m => m.gid === g.id).every(m => S.c[m.id] > 0);
+      grpDone[g.id] = full;
+      if (full) mults[g.stat] *= 1.25;
+    });
+    return { yrDone, yrOpen, grpDone, mults };
+  };
+  const mOut = (m, upgScale) => {
+    const cnt = S.c[m.id] || 0, u = S.u[m.id] || { ram: 0, storage: 0, cpu: 0, gpu: 0 }, ms = Math.floor(cnt / 25) * .5;
+    const lm = (1 + u.cpu * .15 * upgScale + ms) * Math.pow(1 + 0.08 * upgScale, u.gpu);
+    const unitBpc = m.bpc * (1 + u.ram * .2 * upgScale);
+    const unitBps = (m.bps || (u.storage > 0 ? 1 : 0)) * (1 + u.storage * .2 * upgScale);
+    return { bpc: unitBpc * cnt * lm, bps: unitBps * cnt * lm, lm, ms };
+  };
+  const stats = () => {
+    const pd = getProgressData();
+    let bpc = 0, bps = 0;
+    CATALOG.forEach(m => { const o = mOut(m, pd.mults.upg); bpc += o.bpc; bps += o.bps; });
+    bpc *= pd.mults.bpc;
+    bps *= pd.mults.bps * (1 + (S.perks.linux || 0) * 0.25);
+    const em = ev && ev.end > Date.now() ? ev.mult : 1;
+    const vantageMult = 1 + (S.perks.vantage || 0) * 0.15;
+    const mult = (1 + S.re * 2) * em * pd.mults.mult * vantageMult;
+    return { bpc: bpc * mult, bps: bps * mult, mult, pd };
+  };
+  const reCost = () => 1e6 * Math.pow(100, S.re);
+  const kpGain = () => Math.min(16, Math.pow(2, S.re));
+  const perkCost = lv => Math.pow(4, lv);
+    function buyModel(i) {
+    const m = CATALOG[i];
+    if (!m || !getProgressData().yrOpen[m.year]) return;
+    const b = bulkInfo(m.baseCost, S.c[m.id], m.free);
+    if (!b.ok) return;
+    S.bits -= b.cost; S.c[m.id] += b.q; selId = m.id; beep(520, .09, 'sine'); save(); render();
+  }
+  function buyUpg(id) {
+    const m = CATALOG.find(x => x.id === selId), u = UPGRADES.find(x => x.id === id);
+    if (!m || !u || !(S.c[m.id] > 0)) return;
+    if (!S.u[m.id]) S.u[m.id] = { ram: 0, storage: 0, cpu: 0, gpu: 0 };
+    const b = bulkInfo(upgBase(m, u), S.u[m.id][id] || 0, false);
+    if (!b.ok) return;
+    S.bits -= b.cost; S.u[m.id][id] = (S.u[m.id][id] || 0) + b.q; beep(640, .09, 'sine'); save(); render();
+  }
+  function buyPerk(id) {
+    const p = KP_PERKS.find(x => x.id === id);
+    const lv = S.perks[id] || 0, cost = perkCost(lv);
+    if (!p || lv >= p.max || S.kp < cost) return;
+    S.kp -= cost; S.perks[id] = lv + 1; beep(780, .12, 'triangle'); save(); render();
+  }
+  function render() {
+    const st = stats(), now = Date.now();
+    document.getElementById('bits').textContent = fmt(S.bits);
+    document.getElementById('bpc').textContent = fmt(st.bpc);
+    document.getElementById('bps').textContent = fmt(st.bps);
+    document.getElementById('mult').textContent = 'x' + st.mult.toFixed(2);
+    const eb = document.getElementById('ev-bar');
+    if (ev && ev.end > now) {
+      document.getElementById('ev-txt').textContent = `${ev.label}: ${ev.mult}x`;
+      document.getElementById('ev-rem').textContent = dur(Math.ceil((ev.end - now) / 1000));
+      eb.classList.remove('hidden');
+    } else { ev = null; eb.classList.add('hidden'); }
+    document.getElementById('next-ev').textContent = `Next Bonus: ${dur(Math.max(0, Math.ceil((nextEv - now) / 1000)))}`;
+    const rc = reCost(), gain = kpGain(), rb = document.getElementById('re-btn');
+    rb.textContent = `Reinstall (${fmt(rc)})`; rb.disabled = S.bits < rc;
+    document.getElementById('kp-badge').textContent = `${fmt(S.kp)} KP`;
+    document.getElementById('re-info').textContent = `Reinstalls: ${S.re} (+${(S.re * 2).toFixed(2)}x mult)`;
+    document.getElementById('re-desc').innerHTML = `Grants <strong>+2.00x</strong> permanent multiplier and <strong>+${fmt(gain)} KP</strong> (2x per reinstall, max 16). Requirement scales by <strong>100x</strong>.`;
+    document.getElementById('kp-list').innerHTML = KP_PERKS.map(p => {
+      const lv = S.perks[p.id] || 0, cost = perkCost(lv);
+      return `<div class="card"><div class="info"><h4>${p.name}</h4><p>${p.desc}</p></div>
+        <div class="meta"><span class="own">${lv}/${p.max}</span><button class="buy" data-kp="${p.id}"${S.kp < cost || lv >= p.max ? ' disabled' : ''}>${lv >= p.max ? 'MAX' : fmt(cost) + ' KP'}</button></div></div>`;
+    }).join('');
+    let sm = CATALOG.find(x => x.id === selId && S.c[x.id] > 0);
+    if (!sm) { sm = CATALOG.find(x => S.c[x.id] > 0) || CATALOG[0]; selId = sm.id; }
+    if (!S.u[sm.id]) S.u[sm.id] = { ram: 0, storage: 0, cpu: 0, gpu: 0 };
+    const vL = document.getElementById('v-laptops'), sel = document.getElementById('upg-sel'), scL = vL.scrollTop;
+    const sig = CATALOG.map(m => `${m.id}:${S.c[m.id]}`).join('|') + '|' + selId;
+    const reSel = sig !== lastSig && document.activeElement !== sel;
+    if (reSel) lastSig = sig;
+    let ownedTotal = 0, top = CATALOG[0].name.replace('ThinkPad ', ''), opts = '';
+    CATALOG.forEach(m => {
+      const cnt = S.c[m.id];
+      if (cnt > 0) {
+        ownedTotal++;
+        top = m.name.replace('ThinkPad ', '');
+        if (reSel) opts += `<option value="${m.id}"${m.id === selId ? ' selected' : ''}>${m.name} (Owned: ${cnt})</option>`;
+      }
+    });
+    if (reSel) sel.innerHTML = opts;
+    document.getElementById('tab-laptops').textContent = `Laptops (${ownedTotal}/${CATALOG.length})`;
+    document.getElementById('top-model').textContent = top;
+    document.getElementById('bulk-bar').classList.toggle('hidden', tab === 'reinstall' || (tab === 'laptops' && !activeGrp));
+    document.getElementById('grp-head').classList.toggle('hidden', tab !== 'laptops' || !activeGrp);
+    document.getElementById('upg-sel').classList.toggle('hidden', tab !== 'upgrades');
+        if (!activeGrp) {
+      vL.innerHTML = `<div class="grp-grid">${GROUPS.map(g => {
+        const items = CATALOG.filter(m => m.gid === g.id);
+        const owned = items.filter(m => S.c[m.id] > 0).length;
+        const done = st.pd.grpDone[g.id];
+        return `<button class="grp-card${done ? ' done' : ''}" data-grp="${g.id}">
+          <div class="grp-top"><span>${g.name}</span><span class="badge">${owned}/${items.length}</span></div>
+          <div class="grp-sub">${g.desc}</div>
+          <div class="grp-syn">${done ? 'Active: ' : 'Group Bonus: '}${SYN_LABEL[g.stat]}</div>
+        </button>`;
+      }).join('')}</div>`;
+    } else {
+      const g = GROUPS.find(x => x.id === activeGrp);
+      document.getElementById('grp-title').textContent = g.name;
+      document.getElementById('grp-syn-tag').textContent = st.pd.grpDone[g.id] ? SYN_LABEL[g.stat] : 'Incomplete';
+      const items = CATALOG.filter(m => m.gid === activeGrp);
+      const grpYears = [...new Set(items.map(m => m.year))].sort();
+      vL.innerHTML = grpYears.map(yr => {
+        const ok = st.pd.yrOpen[yr], yDone = st.pd.yrDone[yr];
+        const allYrItems = CATALOG.filter(m => m.year === yr);
+        const yrOwnedAll = allYrItems.filter(m => S.c[m.id] > 0).length;
+        const statusTxt = yDone ? 'Completed' : (ok ? `Global ${yr}: ${yrOwnedAll}/${allYrItems.length}` : 'Complete previous year');
+        const cardsHtml = items.filter(m => m.year === yr).map(m => {
+          const i = m.idx, cnt = S.c[m.id];
+          const b = bulkInfo(m.baseCost, cnt, m.free), o = mOut(m, st.pd.mults.upg);
+          return `<div class="card${ok ? '' : ' lock'}${m.id === selId ? ' sel' : ''}" data-sel="${ok && cnt > 0 ? m.id : ''}">
+            <div class="info"><h4>${m.name}</h4>
+            <p>Total: +${fmt(o.bpc)} BPC | +${fmt(o.bps)} BPS</p>
+            <div class="tags"><span class="tag">25-Unit: +${o.ms.toFixed(2)}x (Next: ${(Math.floor(cnt / 25) + 1) * 25})</span><span class="tag">Mult: ${o.lm.toFixed(2)}x</span></div></div>
+            <div class="meta"><span class="own">x${cnt}</span><button class="buy" data-buy="${i}"${!ok || !b.ok ? ' disabled' : ''}>${!ok ? 'Locked' : b.cost === 0 ? 'Free' : fmt(b.cost)}</button></div>
+          </div>`;
+        }).join('');
+        return `<div class="yr-hdr${yDone ? ' done' : (ok ? ' open' : '')}"><span>${yr}</span><span>${statusTxt}</span></div>` + cardsHtml;
+      }).join('');
+    }
+    vL.scrollTop = scL;
+    const vU = document.getElementById('v-upgrades'), scU = vU.scrollTop;
+    const ownM = S.c[sm.id] > 0;
+    vU.innerHTML = UPGRADES.map(u => {
+      const cnt = S.u[sm.id][u.id] || 0, b = bulkInfo(upgBase(sm, u), cnt, false);
+      return `<div class="card${ownM ? '' : ' lock'}">
+        <div class="info"><h4>${u.name} (${sm.name.replace('ThinkPad ', '')})</h4><p>${u.desc}</p></div>
+        <div class="meta"><span class="own">Lvl ${cnt}</span><button class="buy" data-upg="${u.id}"${!ownM || !b.ok ? ' disabled' : ''}>${fmt(b.cost)}</button></div>
+      </div>`;
+    }).join('');
+    vU.scrollTop = scU;
+  }
+  document.getElementById('v-laptops').onclick = e => {
+    const grp = e.target.closest('[data-grp]'); if (grp && grp.dataset.grp) { activeGrp = grp.dataset.grp; document.getElementById('v-laptops').scrollTop = 0; render(); return; }
+    const buy = e.target.closest('[data-buy]'); if (buy) return buyModel(+buy.dataset.buy);
+    const card = e.target.closest('[data-sel]'); if (card && card.dataset.sel) { selId = card.dataset.sel; render(); }
+  };
+  document.getElementById('back-grp').onclick = () => { activeGrp = null; document.getElementById('v-laptops').scrollTop = 0; render(); };
+  document.getElementById('v-upgrades').onclick = e => { const u = e.target.closest('[data-upg]'); if (u) buyUpg(u.dataset.upg); };
+  document.getElementById('kp-list').onclick = e => { const k = e.target.closest('[data-kp]'); if (k) buyPerk(k.dataset.kp); };
+  document.getElementById('upg-sel').onchange = e => { selId = e.target.value; render(); };
+  document.querySelectorAll('.b-btn').forEach(b => b.onclick = () => {
+    buyMode = b.dataset.b;
+    document.querySelectorAll('.b-btn').forEach(x => x.classList.toggle('active', x.dataset.b === buyMode));
+    render();
+  });
+  document.querySelectorAll('.t-btn').forEach(b => b.onclick = () => {
+    tab = b.dataset.tab;
+    document.querySelectorAll('.t-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
+    ['laptops', 'upgrades', 'reinstall'].forEach(k => document.getElementById('v-' + k).classList.toggle('hidden', tab !== k));
+    render();
+  });
+  document.getElementById('tp-btn').onclick = e => {
+    const st = stats(); S.bits += st.bpc; beep(300, .045, 'square');
+    const sg = document.getElementById('stage'), r = sg.getBoundingClientRect(), f = document.createElement('div');
+    f.className = 'float'; f.textContent = '+' + fmt(st.bpc);
+    f.style.left = (e.clientX - r.left - 18) + 'px'; f.style.top = (e.clientY - r.top - 14) + 'px';
+    sg.appendChild(f); setTimeout(() => f.remove(), 700);
+    save(); render();
+  };
+  document.getElementById('re-btn').onclick = () => {
+    const rc = reCost(); if (S.bits < rc) return;
+    const gain = kpGain();
+    const n = S.re + 1, k = S.kp + gain, pk = { ...S.perks };
+    S = defState(); S.re = n; S.kp = k; S.perks = pk; activeGrp = null; selId = CATALOG[0].id; lastSig = ''; ev = null;
+    beep(880, .22); save(); render();
+  };
+  document.getElementById('wipe-btn').onclick = () => {
+    if (!confirm('Hard reset all progress?')) return;
+    localStorage.removeItem(KEY); S = defState(); activeGrp = null; selId = CATALOG[0].id; lastSig = ''; ev = null; nextEv = Date.now() + EV_MS; render();
+  };
+  window.onbeforeunload = save;
+  setInterval(() => {
+    const now = Date.now();
+    if (now >= nextEv) {
+      let r = Math.random() * 100, pick = EVENTS[0];
+      for (const x of EVENTS) { r -= x.w; if (r <= 0) { pick = x; break; } }
+      ev = { label: pick.label, mult: pick.mult, end: now + pick.dur * 1000 };
+      beep(920, .18); nextEv = now + EV_MS;
+    }
+    const st = stats();
+    const driftClicks = (S.perks.drift || 0) * 0.1;
+    if (st.bps > 0) S.bits += st.bps / 10;
+    if (driftClicks > 0) S.bits += st.bpc * driftClicks;
+    save(); render();
+  }, 100);
+  const offSec = Math.max(0, (Date.now() - S.t) / 1000);
+  if (offSec >= 5) {
+    const offMult = 1 + (S.perks.linux || 0) * 0.25;
+    const earned = stats().bps * offSec * offMult;
+    if (earned > 0) {
+      S.bits += earned;
+      setTimeout(() => alert(`Welcome back!\nOffline for: ${dur(offSec)}\nEarned: +${fmt(earned)} Bits`), 120);
+    }
+  }
+  save(); render();
+</script>
+</body>
+</html>
