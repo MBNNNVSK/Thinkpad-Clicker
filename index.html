@@ -81,7 +81,7 @@
   <div class="view hidden" id="v-upgrades"></div>
   <div class="view hidden" id="v-reinstall">
     <div class="re-box">
-      <div class="row"><strong style="font-size:.95rem">System Reinstallation</strong><span class="badge" id="kp-badge">0 KP</span></div>
+      <div class="row"><strong style="font-size:.95rem">System Reinstallation</strong><span class="badge" id="kp-badge">0 Kernel Points</span></div>
       <div style="font-size:.75rem;color:var(--muted)" id="re-info"></div>
       <div style="font-size:.74rem;color:var(--muted);line-height:1.35" id="re-desc"></div>
       <button class="buy" id="re-btn" style="width:100%;padding:10px;font-size:.84rem"></button>
@@ -281,7 +281,7 @@
     document.getElementById('next-ev').textContent = `Next Bonus: ${dur(Math.max(0, Math.ceil((nextEv - now) / 1000)))}`;
     const rc = reCost(), gain = kpGain(), rb = document.getElementById('re-btn');
     rb.textContent = `Reinstall (${fmt(rc)})`; rb.disabled = S.bits < rc;
-    document.getElementById('kp-badge').textContent = `${fmt(S.kp)} KP`;
+    document.getElementById('kp-badge').textContent = `${fmt(S.kp)} Kernel Points`;
     document.getElementById('re-info').textContent = `Reinstalls: ${S.re} (+${(S.re * 2).toFixed(2)}x mult)`;
     document.getElementById('re-desc').innerHTML = `Grants <strong>+2.00x</strong> permanent multiplier and <strong>+${fmt(gain)} KP</strong> (2x per reinstall, max 16). Requirement scales by <strong>100x</strong>.`;
     let sm = CATALOG.find(x => x.id === selId && S.c[x.id] > 0);
