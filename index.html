@@ -114,7 +114,7 @@
 <script>
   const GROUPS = [
     { id: 'ibm', name: 'IBM Vintage & Z/11e', desc: '1992–2023 Originals & Z', stat: 'mult', models: [
-      ['700C','1992'],['755CD','1994'],['701C','1995'],
+      ['700C (First ThinkPad)','1992'],['755CD (Space Shuttle)','1994'],['701C Butterfly','1995'],
       ['560','1996'],['600','1998'],['600X','1999'],['240','1999'],['A20p','2000'],['TransNote','2001'],
       ['A31p','2002'],['G40','2003'],['Z60t','2005'],['Z61p','2006'],['Reserve Edition','2007'],
       ['11e Gen 1','2014'],['11e Gen 5','2018'],['Z13 Gen 1','2022'],['Z16 Gen 1','2022'],
@@ -243,7 +243,7 @@
     { label: 'TrackPoint Overdrive', mult: 6.0, dur: 10, w: 10 }
   ];
   const KEY = 'tp_clicker_v11', EV_MS = 180000;
-  let buyMode = '1', tab = 'laptops', activeGrp = null, selId = CATALOG[0].id, ev = null, nextEv = Date.now() + EV_MS, lastSig = '', actx = null;
+  let buyMode = '1', tab = 'laptops', activeGrp = null, selId = CATALOG[0].id, ev = null, nextEv = Date.now() + EV_MS, lastSig = '', lastDomSig = '', actx = null;
   const defState = () => {
     const c = {}, u = {};
     CATALOG.forEach((m, i) => { c[m.id] = i === 0 ? 1 : 0; u[m.id] = { ram: 0, storage: 0, cpu: 0, gpu: 0 }; });
@@ -331,12 +331,12 @@
   const reCost = () => 1e6 * Math.pow(100, S.re);
   const kpGain = () => Math.min(16, Math.pow(2, S.re));
   const perkCost = lv => Math.pow(4, lv);
-    function buyModel(i) {
+  function buyModel(i) {
     const m = CATALOG[i];
     if (!m || !getProgressData().yrOpen[m.year]) return;
     const b = bulkInfo(m.baseCost, S.c[m.id], m.free);
     if (!b.ok) return;
-    S.bits -= b.cost; S.c[m.id] += b.q; selId = m.id; beep(520, .09, 'sine'); save(); render();
+    S.bits -= b.cost; S.c[m.id] += b.q; selId = m.id; beep(520, .09, 'sine'); save(); render(true);
   }
   function buyUpg(id) {
     const m = CATALOG.find(x => x.id === selId), u = UPGRADES.find(x => x.id === id);
@@ -344,15 +344,15 @@
     if (!S.u[m.id]) S.u[m.id] = { ram: 0, storage: 0, cpu: 0, gpu: 0 };
     const b = bulkInfo(upgBase(m, u), S.u[m.id][id] || 0, false);
     if (!b.ok) return;
-    S.bits -= b.cost; S.u[m.id][id] = (S.u[m.id][id] || 0) + b.q; beep(640, .09, 'sine'); save(); render();
+    S.bits -= b.cost; S.u[m.id][id] = (S.u[m.id][id] || 0) + b.q; beep(640, .09, 'sine'); save(); render(true);
   }
   function buyPerk(id) {
     const p = KP_PERKS.find(x => x.id === id);
     const lv = S.perks[id] || 0, cost = perkCost(lv);
     if (!p || lv >= p.max || S.kp < cost) return;
-    S.kp -= cost; S.perks[id] = lv + 1; beep(780, .12, 'triangle'); save(); render();
-  }
-  function render() {
+    S.kp -= cost; S.perks[id] = lv + 1; beep(780, .12, 'triangle'); save(); render(true);
+      }
+    function render(forceDom = false) {
     const st = stats(), now = Date.now();
     document.getElementById('bits').textContent = fmt(S.bits);
     document.getElementById('bpc').textContent = fmt(st.bpc);
@@ -370,15 +370,10 @@
     document.getElementById('kp-badge').textContent = `${fmt(S.kp)} KP`;
     document.getElementById('re-info').textContent = `Reinstalls: ${S.re} (+${(S.re * 2).toFixed(2)}x mult)`;
     document.getElementById('re-desc').innerHTML = `Grants <strong>+2.00x</strong> permanent multiplier and <strong>+${fmt(gain)} KP</strong> (2x per reinstall, max 16). Requirement scales by <strong>100x</strong>.`;
-    document.getElementById('kp-list').innerHTML = KP_PERKS.map(p => {
-      const lv = S.perks[p.id] || 0, cost = perkCost(lv);
-      return `<div class="card"><div class="info"><h4>${p.name}</h4><p>${p.desc}</p></div>
-        <div class="meta"><span class="own">${lv}/${p.max}</span><button class="buy" data-kp="${p.id}"${S.kp < cost || lv >= p.max ? ' disabled' : ''}>${lv >= p.max ? 'MAX' : fmt(cost) + ' KP'}</button></div></div>`;
-    }).join('');
     let sm = CATALOG.find(x => x.id === selId && S.c[x.id] > 0);
     if (!sm) { sm = CATALOG.find(x => S.c[x.id] > 0) || CATALOG[0]; selId = sm.id; }
     if (!S.u[sm.id]) S.u[sm.id] = { ram: 0, storage: 0, cpu: 0, gpu: 0 };
-    const vL = document.getElementById('v-laptops'), sel = document.getElementById('upg-sel'), scL = vL.scrollTop;
+    const sel = document.getElementById('upg-sel');
     const sig = CATALOG.map(m => `${m.id}:${S.c[m.id]}`).join('|') + '|' + selId;
     const reSel = sig !== lastSig && document.activeElement !== sel;
     if (reSel) lastSig = sig;
@@ -397,7 +392,16 @@
     document.getElementById('bulk-bar').classList.toggle('hidden', tab === 'reinstall' || (tab === 'laptops' && !activeGrp));
     document.getElementById('grp-head').classList.toggle('hidden', tab !== 'laptops' || !activeGrp);
     document.getElementById('upg-sel').classList.toggle('hidden', tab !== 'upgrades');
-        if (!activeGrp) {
+    const domSig = `${tab}|${activeGrp}|${selId}|${buyMode}|${S.kp}|${JSON.stringify(S.perks)}|${sig}|${JSON.stringify(S.u[sm.id])}|${Math.floor(S.bits)}`;
+    if (!forceDom && domSig === lastDomSig) return;
+    lastDomSig = domSig;
+          document.getElementById('kp-list').innerHTML = KP_PERKS.map(p => {
+      const lv = S.perks[p.id] || 0, cost = perkCost(lv);
+      return `<div class="card"><div class="info"><h4>${p.name}</h4><p>${p.desc}</p></div>
+        <div class="meta"><span class="own">${lv}/${p.max}</span><button class="buy" data-kp="${p.id}"${S.kp < cost || lv >= p.max ? ' disabled' : ''}>${lv >= p.max ? 'MAX' : fmt(cost) + ' KP'}</button></div></div>`;
+    }).join('');
+    const vL = document.getElementById('v-laptops'), scL = vL.scrollTop;
+    if (!activeGrp) {
       vL.innerHTML = `<div class="grp-grid">${GROUPS.map(g => {
         const items = CATALOG.filter(m => m.gid === g.id);
         const owned = items.filter(m => S.c[m.id] > 0).length;
@@ -433,8 +437,7 @@
       }).join('');
     }
     vL.scrollTop = scL;
-    const vU = document.getElementById('v-upgrades'), scU = vU.scrollTop;
-    const ownM = S.c[sm.id] > 0;
+    const vU = document.getElementById('v-upgrades'), scU = vU.scrollTop, ownM = S.c[sm.id] > 0;
     vU.innerHTML = UPGRADES.map(u => {
       const cnt = S.u[sm.id][u.id] || 0, b = bulkInfo(upgBase(sm, u), cnt, false);
       return `<div class="card${ownM ? '' : ' lock'}">
@@ -444,27 +447,31 @@
     }).join('');
     vU.scrollTop = scU;
   }
-  document.getElementById('v-laptops').onclick = e => {
-    const grp = e.target.closest('[data-grp]'); if (grp && grp.dataset.grp) { activeGrp = grp.dataset.grp; document.getElementById('v-laptops').scrollTop = 0; render(); return; }
-    const buy = e.target.closest('[data-buy]'); if (buy) return buyModel(+buy.dataset.buy);
-    const card = e.target.closest('[data-sel]'); if (card && card.dataset.sel) { selId = card.dataset.sel; render(); }
+  document.getElementById('v-laptops').onpointerdown = e => {
+    if (e.button && e.button !== 0) return;
+    const grp = e.target.closest('[data-grp]'); if (grp && grp.dataset.grp) { activeGrp = grp.dataset.grp; document.getElementById('v-laptops').scrollTop = 0; render(true); return; }
+    const buy = e.target.closest('[data-buy]'); if (buy && !buy.disabled) return buyModel(+buy.dataset.buy);
+    const card = e.target.closest('[data-sel]'); if (card && card.dataset.sel) { selId = card.dataset.sel; render(true); }
   };
-  document.getElementById('back-grp').onclick = () => { activeGrp = null; document.getElementById('v-laptops').scrollTop = 0; render(); };
-  document.getElementById('v-upgrades').onclick = e => { const u = e.target.closest('[data-upg]'); if (u) buyUpg(u.dataset.upg); };
-  document.getElementById('kp-list').onclick = e => { const k = e.target.closest('[data-kp]'); if (k) buyPerk(k.dataset.kp); };
-  document.getElementById('upg-sel').onchange = e => { selId = e.target.value; render(); };
-  document.querySelectorAll('.b-btn').forEach(b => b.onclick = () => {
+  document.getElementById('back-grp').onpointerdown = e => { if (!e.button) { activeGrp = null; document.getElementById('v-laptops').scrollTop = 0; render(true); } };
+  document.getElementById('v-upgrades').onpointerdown = e => { if (!e.button) { const u = e.target.closest('[data-upg]'); if (u && !u.disabled) buyUpg(u.dataset.upg); } };
+  document.getElementById('kp-list').onpointerdown = e => { if (!e.button) { const k = e.target.closest('[data-kp]'); if (k && !k.disabled) buyPerk(k.dataset.kp); } };
+  document.getElementById('upg-sel').onchange = e => { selId = e.target.value; render(true); };
+  document.querySelectorAll('.b-btn').forEach(b => b.onpointerdown = e => {
+    if (e.button) return;
     buyMode = b.dataset.b;
     document.querySelectorAll('.b-btn').forEach(x => x.classList.toggle('active', x.dataset.b === buyMode));
-    render();
+    render(true);
   });
-  document.querySelectorAll('.t-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.t-btn').forEach(b => b.onpointerdown = e => {
+    if (e.button) return;
     tab = b.dataset.tab;
     document.querySelectorAll('.t-btn').forEach(x => x.classList.toggle('active', x.dataset.tab === tab));
     ['laptops', 'upgrades', 'reinstall'].forEach(k => document.getElementById('v-' + k).classList.toggle('hidden', tab !== k));
-    render();
+    render(true);
   });
-  document.getElementById('tp-btn').onclick = e => {
+  document.getElementById('tp-btn').onpointerdown = e => {
+    if (e.button) return;
     const st = stats(); S.bits += st.bpc; beep(300, .045, 'square');
     const sg = document.getElementById('stage'), r = sg.getBoundingClientRect(), f = document.createElement('div');
     f.className = 'float'; f.textContent = '+' + fmt(st.bpc);
@@ -472,16 +479,17 @@
     sg.appendChild(f); setTimeout(() => f.remove(), 700);
     save(); render();
   };
-  document.getElementById('re-btn').onclick = () => {
+  document.getElementById('re-btn').onpointerdown = e => {
+    if (e.button) return;
     const rc = reCost(); if (S.bits < rc) return;
     const gain = kpGain();
     const n = S.re + 1, k = S.kp + gain, pk = { ...S.perks };
     S = defState(); S.re = n; S.kp = k; S.perks = pk; activeGrp = null; selId = CATALOG[0].id; lastSig = ''; ev = null;
-    beep(880, .22); save(); render();
+    beep(880, .22); save(); render(true);
   };
   document.getElementById('wipe-btn').onclick = () => {
     if (!confirm('Hard reset all progress?')) return;
-    localStorage.removeItem(KEY); S = defState(); activeGrp = null; selId = CATALOG[0].id; lastSig = ''; ev = null; nextEv = Date.now() + EV_MS; render();
+    localStorage.removeItem(KEY); S = defState(); activeGrp = null; selId = CATALOG[0].id; lastSig = ''; ev = null; nextEv = Date.now() + EV_MS; render(true);
   };
   window.onbeforeunload = save;
   setInterval(() => {
@@ -507,7 +515,7 @@
       setTimeout(() => alert(`Welcome back!\nOffline for: ${dur(offSec)}\nEarned: +${fmt(earned)} Bits`), 120);
     }
   }
-  save(); render();
+  save(); render(true);
 </script>
 </body>
 </html>
